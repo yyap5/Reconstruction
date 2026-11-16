@@ -70,13 +70,15 @@ void Evaluation::ReadG4Track( //Read True G4 Track
 
   Int_t file;
   Int_t event;
-  Int_t trackID;
+  Int_t trackID; //trackID = 1 ---> primary track
+  Int_t parentID;
   Float_t P;
   three_vector pos;
 
   G4Track->SetBranchAddress("file", &file);
   G4Track->SetBranchAddress("event", &event);
   G4Track->SetBranchAddress("trackID", &trackID);
+  G4Track->SetBranchAddress("parentID", &parentID);
   G4Track->SetBranchAddress("P", &P);
   G4Track->SetBranchAddress("pos", &pos);
 
@@ -126,6 +128,21 @@ std::unordered_map<int, std::vector<three_vector>> Evaluation::GetTrueFiberHits(
   std::unordered_map<int, std::vector<three_vector>> TrueFiberHits;
 
   for(const auto& [key, truetrack] : TrueTrack){
+    for(const auto& fiberhit : FiberPosZ){
+      if(fiberhit < GetMin_threevZ(truetrack) or GetMax_threevZ(truetrack) < fiberhit){continue;}
+      TrueFiberHits[key].push_back(ConvertToFiberHit(fiberhit, truetrack));
+    }
+  }
+  return TrueFiberHits;
+}
+
+std::unordered_map<int, std::vector<three_vector>> Evaluation::GetTruePrimaryFiberHits(
+    std::unordered_map<int, std::vector<three_vector>>& TrueTrack, std::unordered_set<Float_t>& FiberPosZ){
+
+  std::unordered_map<int, std::vector<three_vector>> TrueFiberHits;
+
+  for(const auto& [key, truetrack] : TrueTrack){
+    if(key != 1){continue;}
     for(const auto& fiberhit : FiberPosZ){
       if(fiberhit < GetMin_threevZ(truetrack) or GetMax_threevZ(truetrack) < fiberhit){continue;}
       TrueFiberHits[key].push_back(ConvertToFiberHit(fiberhit, truetrack));
@@ -192,6 +209,64 @@ Float_t Evaluation::GetEfficiency(
   }
 
   return static_cast<Float_t>(recon_track_num) / true_track_num;
+}
+
+std::pair<Float_t, Float_t> Evaluation::GetPrimaryTrackEfficiency(
+//<efficiency, purity>
+    const std::unordered_map<int, std::vector<three_vector>>& TrueFiberHits,
+    const std::vector<std::pair<std::vector<two_vector>, std::vector<two_vector>>>& ReconTrack){
+
+  std::vector<three_vector> PrimaryTrack = TrueFiberHits.at(1);
+
+  if(PrimaryTrack.size() < fThresholdHitNum){
+    return std::make_pair(-1,-1);
+  }
+
+  int true_track_num = 0;
+  std::unordered_map<int, int> EfficiencyMap;
+  //initialize
+  for(size_t i=0; i<ReconTrack.size(); i++){
+    EfficiencyMap[static_cast<int>(i)] = 0;
+  }
+
+  for(const auto& primary_hit : PrimaryTrack){
+    true_track_num++;
+    for(size_t i=0; i<ReconTrack.size(); i++){
+      for(const auto& zy_hit : ReconTrack.at(i).first){
+        if(GetLen_twov(two_vector{primary_hit.z, primary_hit.y}, zy_hit) < 1.){
+          EfficiencyMap[static_cast<int>(i)]++;
+        }
+      }
+      for(const auto& zx_hit : ReconTrack.at(i).second){
+        if(GetLen_twov(two_vector{primary_hit.z, primary_hit.x}, zx_hit) < 1.){
+          EfficiencyMap[static_cast<int>(i)]++;
+        }
+      }
+    }
+  }
+  //GetMaximumu efficiency track
+  Float_t max_eff = -1;
+  int trackID_primary = -1;
+  for(const auto& [key, eff] : EfficiencyMap){
+    if(max_eff < eff){
+      max_eff = eff;
+      trackID_primary = key;
+    }
+  }
+  Float_t efficiency = static_cast<Float_t>(EfficiencyMap.at(trackID_primary)) / true_track_num;
+  //cal purity
+  int whole_track = 0;
+  for(const auto& zy_hit : ReconTrack.at(trackID_primary).first){
+    whole_track++;
+  }
+  for(const auto& zx_hit : ReconTrack.at(trackID_primary).second){
+    whole_track++;
+  }
+  Float_t purity = static_cast<Float_t>(EfficiencyMap.at(trackID_primary)) / whole_track;
+
+  return std::make_pair(efficiency, purity);
+
+
 }
 
 Float_t Evaluation::GetEfficiency_3D(

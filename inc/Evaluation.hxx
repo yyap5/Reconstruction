@@ -76,6 +76,10 @@ class Evaluation{
     std::unordered_map<int, std::vector<three_vector>> GetTrueFiberHits(
         std::unordered_map<int, std::vector<three_vector>>& TrueTrack, std::unordered_set<Float_t>& FiberPosZ);
 
+    //True Track --> True Primary Hits
+    std::unordered_map<int, std::vector<three_vector>> GetTruePrimaryFiberHits(
+        std::unordered_map<int, std::vector<three_vector>>& TrueTrack, std::unordered_set<Float_t>& FiberPosZ);
+
     //get both side of near hit from fiber hit
     three_vector ConvertToFiberHit(
         const Float_t& fiberhit, const std::vector<three_vector>& truetrack);
@@ -90,6 +94,13 @@ class Evaluation{
     Float_t GetEfficiency_3D(
         const std::unordered_map<int, std::vector<three_vector>>& TrueFiberHits,
         const std::unordered_map<int, std::vector<three_vector>>& ReconTrack);
+
+    std::pair<Float_t, Float_t> GetPrimaryTrackEfficiency(
+    //<efficiency, purity>
+    //efficiency = correctely selected / true primary
+    //purity = correctely selected / whole selected
+        const std::unordered_map<int, std::vector<three_vector>>& TrueFiberHits,
+        const std::vector<std::pair<std::vector<two_vector>, std::vector<two_vector>>>& ReconTrack);
 
     Float_t GetMin_threevZ(const std::vector<three_vector>& v);
     Float_t GetMax_threevZ(const std::vector<three_vector>& v);
