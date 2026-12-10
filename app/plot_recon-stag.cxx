@@ -26,7 +26,7 @@ int main(int argc, char* argv[]){
   //////////////////
   //Open ROOT File//
   //////////////////
-  TFile* _file0 = TFile::Open(Form("/home/daiki/yasushi/nd280/mc/Pgun/monoEmonoDir-stag/e-500-pgun-mod-MultiRead/gun_e-_500MeV_%04d_tree.root", target_file));
+  TFile* _file0 = TFile::Open(Form("/home/daiki/yasushi/nd280/mc/Pgun/monoEmonoDir-stag/e-500-pgun-mod-MultiRead-CH4/gun_e-_500MeV_%04d_tree.root", target_file));
   TTree* tree = (TTree*)_file0->Get("swdhits");
 
   HitMerger hit_merger;

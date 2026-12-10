@@ -18,6 +18,24 @@ Float_t Evaluation::CalEff( //<efficiency, purity>
   return GetEfficiency(TrueFiberHits, ReconTrack);
 }
 
+std::pair<Float_t, Float_t> Evaluation::CalPrimaryEff( //<efficiency, purity>
+    const int& target_event,
+    TTree* G4Track, const std::vector<std::pair<std::vector<two_vector>, std::vector<two_vector>>>& ReconTrack){
+
+  //Read TrueTrack
+  std::unordered_map<int, std::vector<three_vector>> TrueTrack;
+  ReadG4Track(G4Track, target_event, TrueTrack);
+
+  //find used Z from matched recon track
+  std::unordered_set<Float_t> FiberPosZ = GetFiberPosZ();
+
+  //TrueTrack to Fiber sheet position hits
+  std::unordered_map<int, std::vector<three_vector>> TrueFiberHits = 
+    GetTrueFiberHits(TrueTrack, FiberPosZ);
+
+  return GetPrimaryTrackEfficiency(TrueFiberHits, ReconTrack);
+}
+
 //for kalmanfilter
 Float_t Evaluation::CalEff( //<efficiency, purity>
     const int& target_event,
@@ -253,6 +271,7 @@ std::pair<Float_t, Float_t> Evaluation::GetPrimaryTrackEfficiency(
       trackID_primary = key;
     }
   }
+  if(trackID_primary == -1){return std::make_pair(-1,-1);}
   Float_t efficiency = static_cast<Float_t>(EfficiencyMap.at(trackID_primary)) / true_track_num;
   //cal purity
   int whole_track = 0;

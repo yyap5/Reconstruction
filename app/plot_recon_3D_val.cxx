@@ -18,20 +18,24 @@ int main(){
   ////////////////////////////
   //Prepare output root file//
   ////////////////////////////
-  TFile *outfile = new TFile("~/yasushi/reconperformance.root", "recreate");
+  TFile *outfile = new TFile("~/yasushi/reconperformance_stagg.root", "recreate");
   TTree *outtree = new TTree("ReconEfficiency", "reconstruction efficiency");
   Float_t _efficiency;
+  Float_t _purity;
   outtree->Branch("efficiency", &_efficiency);
-  for(int target_file=0; target_file<50; target_file++){
-    for(int target_event=0; target_event<99; target_event++){
+  outtree->Branch("purity", &_purity);
+  for(int target_file=0; target_file<30; target_file++){
 
 
 
-      //////////////////
-      //Open ROOT File//
-      //////////////////
-      TFile* _file0 = TFile::Open(Form("/home/daiki/yasushi/nd280/mc/Pgun/monoEmonoDir/e-500-pgun/gun_e-_500MeV_%04d_tree.root", target_file));
-      TTree* tree = (TTree*)_file0->Get("swdhits");
+    //////////////////
+    //Open ROOT File//
+    //////////////////
+    TFile* _file0 = TFile::Open(Form("/home/daiki/yasushi/nd280/mc/Pgun/monoEmonoDir-stag/e-500-pgun-mod-MultiRead/gun_e-_500MeV_%04d_tree.root", target_file));
+    TTree* tree = (TTree*)_file0->Get("swdhits");
+    int max_event_num = tree->GetMaximum("event");
+
+    for(int target_event=0; target_event<max_event_num; target_event++){
 
       HitMerger hit_merger;
       Sort sort_hits;
@@ -88,14 +92,16 @@ int main(){
       //////////////
       //Evaluation//
       //////////////
-      TFile* _G4file = TFile::Open(Form("/home/daiki/yasushi/DetSim/EventDisplay/20260116NI/Pgun/monoEmonoDir/e-500-pgun/TrueG4Track/TrueG4Track_%04d.root", target_file));
+      TFile* _G4file = TFile::Open(Form("/home/daiki/yasushi/DetSim/EventDisplay/20260116NI/Pgun/monoEmonoDir-stag/e-500-pgun-MultiRead/TrueG4Track/TrueG4Track_%04d.root", target_file));
       TTree* TrueTrackTree = (TTree*)_G4file->Get("track");
-      _efficiency = evaluation.CalEff(target_event, TrueTrackTree, matched_track);
+      std::pair<Float_t, Float_t> ef_pu =evaluation.CalPrimaryEff(target_event, TrueTrackTree, matched_track); 
+      _efficiency = ef_pu.first;
+      _purity = ef_pu.second;
       outtree->Fill();
 
-      _file0->Close();
       _G4file->Close();
     }
+    _file0->Close();
   }
   outfile->cd();
   outtree->Write();

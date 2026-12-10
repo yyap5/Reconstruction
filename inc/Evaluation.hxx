@@ -27,6 +27,10 @@ class Evaluation{
         const int& target_event, 
         TTree* G4Track, const std::vector<std::pair<std::vector<two_vector>, std::vector<two_vector>>>& ReconTrack);
 
+    std::pair<Float_t, Float_t> CalPrimaryEff( //<efficiency, purity>
+        const int& target_event, 
+        TTree* G4Track, const std::vector<std::pair<std::vector<two_vector>, std::vector<two_vector>>>& ReconTrack);
+
     //evaluation for kalmanfilter
     // have to shift true G4pos because kalmanfilter shift position
     Float_t CalEff( //<efficiency, purity>
