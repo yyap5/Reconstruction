@@ -18,6 +18,70 @@ Float_t Evaluation::CalEff( //<efficiency, purity>
   return GetEfficiency(TrueFiberHits, ReconTrack);
 }
 
+std::pair<Float_t, Float_t> Evaluation::GetPrimaryEff_longest(
+    const std::vector<std::pair<std::vector<two_vector>, std::vector<two_vector>>>& ReconTrack,
+    const std::vector<two_vector>& PrimaryZY, const std::vector<two_vector>& PrimaryZX
+    ){
+
+  //cal length of 3Drecon track, and choose the longest one for the lepton track
+  Float_t MaxLength = 0;
+  int MaxLengthTrackID = -1;
+  for(size_t i=0; i<ReconTrack.size(); i++){
+    Float_t len = GetLen_3Dtrack(ReconTrack.at(i));
+    if(MaxLength < len){
+      MaxLength = len;
+      MaxLengthTrackID = i;
+    }
+  }
+  std::pair<std::vector<two_vector>, std::vector<two_vector>> LongestRecon = ReconTrack.at(MaxLengthTrackID);
+
+
+  //gathering the same z position hit to the unordered_map
+  std::unordered_map<Float_t, std::vector<Float_t>> PrimaryZY_module; //<z position, y pos voctor>
+  std::unordered_map<Float_t, std::vector<Float_t>> PrimaryZX_module;
+  for(const auto& v : PrimaryZY){
+    PrimaryZY_module[v.x].push_back(v.y);
+  }
+  for(const auto& v : PrimaryZX){
+    PrimaryZX_module[v.x].push_back(v.y);
+  }
+
+  //Get true and recon z length
+  int WholeZTrue = PrimaryZY_module.size() + PrimaryZX_module.size();
+  int WholeZRecon = LongestRecon.first.size() + LongestRecon.second.size();
+
+  //Cal the number of hit selected correctly
+  int CorrSelect = 0;
+  for(const auto& [z,y_vec] : PrimaryZY_module){
+    bool corr = false;
+    for(const auto& y : y_vec){
+      for(const auto& recon : LongestRecon.first){
+        if(std::fabs(z - recon.x) > 5.){continue;}
+        if(std::fabs(y - recon.y) > 2.){continue;}
+        corr = true;
+      }
+    }
+    if(corr==true){CorrSelect++;}
+  }
+  for(const auto& [z,y_vec] : PrimaryZX_module){
+    bool corr = false;
+    for(const auto& y : y_vec){
+      for(const auto& recon : LongestRecon.second){
+        if(std::fabs(z - recon.x) > 5.){continue;}
+        if(std::fabs(y - recon.y) > 2.){continue;}
+        corr = true;
+      }
+    }
+    if(corr==true){CorrSelect++;}
+  }
+
+  Float_t eff = static_cast<Float_t>(CorrSelect) / WholeZTrue;
+  Float_t pur = static_cast<Float_t>(CorrSelect) / WholeZRecon;
+
+  return std::make_pair(eff, pur);
+
+}
+
 std::pair<Float_t, Float_t> Evaluation::CalPrimaryEff( //<efficiency, purity>
     const int& target_event,
     TTree* G4Track, const std::vector<std::pair<std::vector<two_vector>, std::vector<two_vector>>>& ReconTrack){
@@ -51,23 +115,23 @@ Float_t Evaluation::CalEff( //<efficiency, purity>
 
   //debug
   /*
-  std::cout << "True Track" << std::endl;
-  for(const auto& [key,track] : ShiftedTrueTrack){
-    std::cout << "----------key : " << key << std::endl;
-    for(const auto& hit : track){
-      std::cout << "(" << hit.x << ", " << hit.y << ", " << hit.z << ")" << std::endl;
-    }
-  }
-  for(const auto& pair_track : ReconTrack){
-    std::cout << "zy track---------------" << std::endl;
-    for(const auto& zy_track : pair_track.first){
-      std::cout << "(" << zy_track.x << ", " << zy_track.y << ")" << std::endl; }
-    std::cout << "zx track---------------" << std::endl;
-    for(const auto& zx_track : pair_track.second){
-      std::cout << "(" << zx_track.x << ", " << zx_track.y << ")" << std::endl;
-    }
-  }
-  */
+     std::cout << "True Track" << std::endl;
+     for(const auto& [key,track] : ShiftedTrueTrack){
+     std::cout << "----------key : " << key << std::endl;
+     for(const auto& hit : track){
+     std::cout << "(" << hit.x << ", " << hit.y << ", " << hit.z << ")" << std::endl;
+     }
+     }
+     for(const auto& pair_track : ReconTrack){
+     std::cout << "zy track---------------" << std::endl;
+     for(const auto& zy_track : pair_track.first){
+     std::cout << "(" << zy_track.x << ", " << zy_track.y << ")" << std::endl; }
+     std::cout << "zx track---------------" << std::endl;
+     for(const auto& zx_track : pair_track.second){
+     std::cout << "(" << zx_track.x << ", " << zx_track.y << ")" << std::endl;
+     }
+     }
+   */
   //debug
 
   //find used Z from matched recon track
@@ -230,7 +294,7 @@ Float_t Evaluation::GetEfficiency(
 }
 
 std::pair<Float_t, Float_t> Evaluation::GetPrimaryTrackEfficiency(
-//<efficiency, purity>
+    //<efficiency, purity>
     const std::unordered_map<int, std::vector<three_vector>>& TrueFiberHits,
     const std::vector<std::pair<std::vector<two_vector>, std::vector<two_vector>>>& ReconTrack){
 
@@ -325,6 +389,77 @@ Float_t Evaluation::GetLen_threev(const three_vector& one, const three_vector& t
       (one.x - two.x) * (one.x - two.x) +
       (one.y - two.y) * (one.y - two.y) +
       (one.z - two.z) * (one.z - two.z));
+}
+
+Float_t Evaluation::GetLen_3Dtrack(const std::pair<std::vector<two_vector>, std::vector<two_vector>>& recontrack){
+
+  std::pair<std::vector<two_vector>, std::vector<two_vector>> ReconTrack = recontrack;
+
+  InsertZ(ReconTrack);
+
+  Float_t Length = 0;
+  for(size_t i=0; i<(ReconTrack.first.size()-1); i++){
+    std::vector<two_vector> first_v;
+    first_v.push_back(ReconTrack.first.at(i));
+    first_v.push_back(ReconTrack.first.at(i+1));
+    std::vector<two_vector> second_v;
+    second_v.push_back(ReconTrack.second.at(i));
+    second_v.push_back(ReconTrack.second.at(i+1));
+
+    Length += GetLen_3Dtrack_seg(std::make_pair(first_v, second_v));
+
+  }
+
+  return Length;
+}
+
+Float_t Evaluation::GetLen_3Dtrack_seg(const std::pair<std::vector<two_vector>, std::vector<two_vector>>& seg_track){
+  Float_t z = std::fabs(seg_track.first.at(0).x - seg_track.first.at(1).x);
+  Float_t x = std::fabs(seg_track.first.at(0).y - seg_track.first.at(1).y);
+  Float_t y = std::fabs(seg_track.second.at(0).y - seg_track.second.at(1).y);
+  return std::sqrt(x*x + y*y + z*z);
+}
+
+void Evaluation::InsertZ(std::pair<std::vector<two_vector>, std::vector<two_vector>>& Track){
+
+  for(const auto& first_track : Track.first){
+    bool exist_sign = false;
+    two_vector less_hit = two_vector{-10000000, 0};
+    two_vector more_hit = two_vector{10000000, 0};
+    for(const auto& second_track : Track.second){
+      if(first_track.x == second_track.x){exist_sign=true;break;}
+      if(less_hit.x < second_track.x and second_track.x < first_track.x){less_hit = second_track;}
+      if(second_track.x < more_hit.x and first_track.x < second_track.x){more_hit = second_track;}
+    }
+    if(exist_sign==false){
+      Track.second.push_back(two_vector{first_track.x, (less_hit.y+more_hit.y)/2.f});
+    }
+  }
+
+  for(const auto& first_track : Track.second){
+    bool exist_sign = false;
+    two_vector less_hit = two_vector{-10000000, 0};
+    two_vector more_hit = two_vector{10000000, 0};
+    for(const auto& second_track : Track.first){
+      if(first_track.x == second_track.x){exist_sign=true;break;}
+      if(less_hit.x < second_track.x and second_track.x < first_track.x){less_hit = second_track;}
+      if(second_track.x < more_hit.x and first_track.x < second_track.x){more_hit = second_track;}
+    }
+    if(exist_sign==false){
+      Track.first.push_back(two_vector{first_track.x, (less_hit.y+more_hit.y)/2.f});
+    }
+  }
+
+  //srot
+  std::sort(Track.first.begin(), Track.first.end(),
+      [](const two_vector& a, const two_vector& b){
+      return a.x < b.x;
+      });
+  std::sort(Track.second.begin(), Track.second.end(),
+      [](const two_vector& a, const two_vector& b){
+      return a.x < b.x;
+      });
+
 }
 
 Float_t Evaluation::GetMin_threevZ(const std::vector<three_vector>& v){

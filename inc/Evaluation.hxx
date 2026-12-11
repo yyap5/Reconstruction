@@ -27,6 +27,11 @@ class Evaluation{
         const int& target_event, 
         TTree* G4Track, const std::vector<std::pair<std::vector<two_vector>, std::vector<two_vector>>>& ReconTrack);
 
+    std::pair<Float_t, Float_t> GetPrimaryEff_longest(
+        const std::vector<std::pair<std::vector<two_vector>, std::vector<two_vector>>>& ReconTrack,
+        const std::vector<two_vector>& PrimaryZY, const std::vector<two_vector>& PrimaryZX
+        );
+
     std::pair<Float_t, Float_t> CalPrimaryEff( //<efficiency, purity>
         const int& target_event, 
         TTree* G4Track, const std::vector<std::pair<std::vector<two_vector>, std::vector<two_vector>>>& ReconTrack);
@@ -100,9 +105,9 @@ class Evaluation{
         const std::unordered_map<int, std::vector<three_vector>>& ReconTrack);
 
     std::pair<Float_t, Float_t> GetPrimaryTrackEfficiency(
-    //<efficiency, purity>
-    //efficiency = correctely selected / true primary
-    //purity = correctely selected / whole selected
+        //<efficiency, purity>
+        //efficiency = correctely selected / true primary
+        //purity = correctely selected / whole selected
         const std::unordered_map<int, std::vector<three_vector>>& TrueFiberHits,
         const std::vector<std::pair<std::vector<two_vector>, std::vector<two_vector>>>& ReconTrack);
 
@@ -112,6 +117,12 @@ class Evaluation{
     Float_t GetLen_twov(const two_vector& one, const two_vector& two);
 
     Float_t GetLen_threev(const three_vector& one, const three_vector& two);
+
+    Float_t GetLen_3Dtrack(const std::pair<std::vector<two_vector>, std::vector<two_vector>>& ReconTrack);
+
+    Float_t GetLen_3Dtrack_seg(const std::pair<std::vector<two_vector>, std::vector<two_vector>>& seg_track);
+
+    void InsertZ(std::pair<std::vector<two_vector>, std::vector<two_vector>>& Track);
 
     //True track --> shifted true track for kalman filter coordinate
     std::unordered_map<int, std::vector<three_vector>> ShiftTrack(
