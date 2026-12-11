@@ -24,10 +24,12 @@ int main(int argc, char* argv[]){
   Int_t _eventnumber;
   Float_t _efficiency;
   Float_t _purity;
+  four_momentum _primaryInitialMomentum;
   outtree->Branch("filenumber", &_filenumber);
   outtree->Branch("eventnumber", &_eventnumber);
   outtree->Branch("efficiency", &_efficiency);
   outtree->Branch("purity", &_purity);
+  outtree->Branch("primaryInitialMomentum", &_primaryInitialMomentum, "px/F:py/F:pz/F:E/F");
   for(int target_file=0; target_file<50; target_file++){
     //if(target_file!=0){break;}
     _filenumber = target_file;
@@ -38,7 +40,7 @@ int main(int argc, char* argv[]){
     //////////////////
     //Open ROOT File//
     //////////////////
-    TFile* _file0 = TFile::Open(Form("/home/daiki/yasushi/nd280/mc/Pgun/monoEmonoDir-stagv2-06mm/e-500-pgun-MultiRead-CH4/gun_e-_500MeV_%04d_tree.root", target_file));
+    TFile* _file0 = TFile::Open(Form("/home/daiki/yasushi/nd280/mc/Pgun/monoDir/e-pgun/gun_e-_100-1000MeV_%04d_tree.root", target_file));
     TTree* tree = (TTree*)_file0->Get("swdhits");
     int max_event_num = tree->GetMaximum("event");
 
@@ -63,6 +65,8 @@ int main(int argc, char* argv[]){
       //Read hits and save//
       //////////////////////
       HITSTreeReader SWDhits(tree, target_event);
+
+      four_momentum _primaryInitialMomentum = SWDhits.GetPrimaryInitialMomentum();
 
       std::unordered_map<int,std::vector<std::pair<Int_t,charge_two_vector>>> hits_by_module_ZY = SWDhits.GetAllHitsZY();
       std::unordered_map<int,std::vector<std::pair<Int_t,charge_two_vector>>> hits_by_module_ZX = SWDhits.GetAllHitsZX();

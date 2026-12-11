@@ -14,6 +14,7 @@ void HITSTreeReader::Initialize(){
   Float_t charge;
   three_vector pos;
   three_vector primaryVertex;
+  four_momentum primaryInitialMomentum;
 
   tree->SetBranchAddress("event", &event);
   tree->SetBranchAddress("trackId", &trackId);
@@ -26,6 +27,7 @@ void HITSTreeReader::Initialize(){
   tree->SetBranchAddress("pos", &pos);
   tree->SetBranchAddress("charge", &charge);
   tree->SetBranchAddress("primaryVertex", &primaryVertex);
+  tree->SetBranchAddress("primaryInitialMomentum", &primaryInitialMomentum);
 
 
   int nentries = tree->GetEntries();
@@ -44,6 +46,7 @@ void HITSTreeReader::Initialize(){
       if(trackId == primaryTrackId and trackId < ref_trackID){
         ref_trackID = trackId;
         fVertex = {primaryVertex.x, primaryVertex.y, primaryVertex.z};
+        fprimaryInitialMomentum = primaryInitialMomentum;
       }
       //PID hit
       bool filled_hit = false;
@@ -64,6 +67,7 @@ void HITSTreeReader::Initialize(){
       if(trackId == primaryTrackId and trackId < ref_trackID){
         ref_trackID = trackId;
         fVertex = {primaryVertex.x, primaryVertex.y, primaryVertex.z};
+        fprimaryInitialMomentum = primaryInitialMomentum;
       }
       bool filled_hit = false;
       if(PDG == 2212){fProtonHitsZX.push_back(two_vector{pos.z, pos.x});filled_hit=true;}

@@ -12,6 +12,7 @@ class HITSTreeReader{
     HITSTreeReader(TTree* hits, int event_num) : tree(hits), target_event(event_num) {Initialize();}
 
     three_vector GetVertex(){return fVertex;}
+    four_momentum GetPrimaryInitialMomentum(){return fprimaryInitialMomentum;}
 
     std::vector<two_vector> GetPrimaryHitsZY(){return fPrimaryHitsZY;}
     std::vector<two_vector> GetNotPrimaryHitsZY(){return fNotPrimaryHitsZY;}
@@ -37,6 +38,8 @@ class HITSTreeReader{
     int target_event;
 
     three_vector fVertex;
+
+    four_momentum fprimaryInitialMomentum;
 
     std::vector<two_vector> fPrimaryHitsZY;
     std::vector<two_vector> fNotPrimaryHitsZY;
