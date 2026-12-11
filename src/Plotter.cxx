@@ -264,10 +264,24 @@ void Plotter::Plot2DTrue(){
   mg_ZY->SetTitle("True Hits;Z [mm];Y [mm]");
 
   c->cd(1);
+  gPad->SetLeftMargin(0.15);
   mg_ZX->GetXaxis()->SetLimits(-900, 350);
+  mg_ZX->GetXaxis()->SetLabelSize(0.05);
+  mg_ZX->GetYaxis()->SetLabelSize(0.05);
+  mg_ZX->GetXaxis()->SetTitleSize(0.05);
+  mg_ZX->GetYaxis()->SetTitleSize(0.05);
+  mg_ZX->GetXaxis()->SetTitleOffset(1.);
+  mg_ZX->GetYaxis()->SetTitleOffset(1.2);
   mg_ZX->Draw("A");
   c->cd(2);
+  gPad->SetLeftMargin(0.15);
   mg_ZY->GetXaxis()->SetLimits(-900, 350);
+  mg_ZY->GetXaxis()->SetLabelSize(0.05);
+  mg_ZY->GetYaxis()->SetLabelSize(0.05);
+  mg_ZY->GetXaxis()->SetTitleSize(0.05);
+  mg_ZY->GetYaxis()->SetTitleSize(0.05);
+  mg_ZY->GetXaxis()->SetTitleOffset(1.);
+  mg_ZY->GetYaxis()->SetTitleOffset(1.2);
   mg_ZY->Draw("A");
 
   c->Update();
@@ -311,10 +325,26 @@ void Plotter::Plot2DTruePID(){
   mg_ZX->SetTitle("True Hits;Z[mm];X[mm]");
 
   c->cd(1);
+  gPad->SetLeftMargin(0.15);
   mg_ZX->GetXaxis()->SetLimits(-900,350);
+  mg_ZX->GetXaxis()->SetLimits(-900, 350);
+  mg_ZX->GetXaxis()->SetLabelSize(0.05);
+  mg_ZX->GetYaxis()->SetLabelSize(0.05);
+  mg_ZX->GetXaxis()->SetTitleSize(0.05);
+  mg_ZX->GetYaxis()->SetTitleSize(0.05);
+  mg_ZX->GetXaxis()->SetTitleOffset(1.);
+  mg_ZX->GetYaxis()->SetTitleOffset(1.2);
   mg_ZX->Draw("A");
   c->cd(2);
+  gPad->SetLeftMargin(0.15);
   mg_ZY->GetXaxis()->SetLimits(-900,350);
+  mg_ZY->GetXaxis()->SetLimits(-900, 350);
+  mg_ZY->GetXaxis()->SetLabelSize(0.05);
+  mg_ZY->GetYaxis()->SetLabelSize(0.05);
+  mg_ZY->GetXaxis()->SetTitleSize(0.05);
+  mg_ZY->GetYaxis()->SetTitleSize(0.05);
+  mg_ZY->GetXaxis()->SetTitleOffset(1.);
+  mg_ZY->GetYaxis()->SetTitleOffset(1.2);
   mg_ZY->Draw("A");
 
   TLegend *leg = new TLegend(0.6, 0.7, 0.9, 0.89);
@@ -324,7 +354,7 @@ void Plotter::Plot2DTruePID(){
   leg->AddEntry(g_pionZY, "Pion", "p");
   leg->SetBorderSize(0);
   leg->Draw();
-  
+
   c->Update();
 }
 
@@ -361,9 +391,25 @@ void Plotter::Plot2DRecon(){
   mg_ZY->SetTitle("Reconstructed tracks;Z [mm];Y [mm]");
 
   c->cd(1);
+  gPad->SetLeftMargin(0.15);
+  mg_ZX->GetXaxis()->SetLimits(-900, 350);
+  mg_ZX->GetXaxis()->SetLabelSize(0.05);
+  mg_ZX->GetYaxis()->SetLabelSize(0.05);
+  mg_ZX->GetXaxis()->SetTitleSize(0.05);
+  mg_ZX->GetYaxis()->SetTitleSize(0.05);
+  mg_ZX->GetXaxis()->SetTitleOffset(1.);
+  mg_ZX->GetYaxis()->SetTitleOffset(1.2);
   mg_ZX->GetXaxis()->SetLimits(-900, 350);
   mg_ZX->Draw("A");
   c->cd(2);
+  gPad->SetLeftMargin(0.15);
+  mg_ZY->GetXaxis()->SetLimits(-900, 350);
+  mg_ZY->GetXaxis()->SetLabelSize(0.05);
+  mg_ZY->GetYaxis()->SetLabelSize(0.05);
+  mg_ZY->GetXaxis()->SetTitleSize(0.05);
+  mg_ZY->GetYaxis()->SetTitleSize(0.05);
+  mg_ZY->GetXaxis()->SetTitleOffset(1.);
+  mg_ZY->GetYaxis()->SetTitleOffset(1.2);
   mg_ZY->GetXaxis()->SetLimits(-900, 350);
   mg_ZY->Draw("A");
 
@@ -420,9 +466,25 @@ void Plotter::Plot3DRecon(){
   mg_ZY->SetTitle("Reconstructed tracks;Z [mm];Y [mm]");
 
   c->cd(1);
+  gPad->SetLeftMargin(0.15);
+  mg_ZX->GetXaxis()->SetLimits(-900, 350);
+  mg_ZX->GetXaxis()->SetLabelSize(0.05);
+  mg_ZX->GetYaxis()->SetLabelSize(0.05);
+  mg_ZX->GetXaxis()->SetTitleSize(0.05);
+  mg_ZX->GetYaxis()->SetTitleSize(0.05);
+  mg_ZX->GetXaxis()->SetTitleOffset(1.);
+  mg_ZX->GetYaxis()->SetTitleOffset(1.2);
   mg_ZX->GetXaxis()->SetLimits(-900, 350);
   mg_ZX->Draw("A");
   c->cd(2);
+  gPad->SetLeftMargin(0.15);
+  mg_ZY->GetXaxis()->SetLimits(-900, 350);
+  mg_ZY->GetXaxis()->SetLabelSize(0.05);
+  mg_ZY->GetYaxis()->SetLabelSize(0.05);
+  mg_ZY->GetXaxis()->SetTitleSize(0.05);
+  mg_ZY->GetYaxis()->SetTitleSize(0.05);
+  mg_ZY->GetXaxis()->SetTitleOffset(1.);
+  mg_ZY->GetYaxis()->SetTitleOffset(1.2);
   mg_ZY->GetXaxis()->SetLimits(-900, 350);
   mg_ZY->Draw("A");
 
@@ -564,9 +626,25 @@ void Plotter::Plot3DReconG4(){
     mg_ZX->Add(g, "L");
   }
   c->cd(1);
+  gPad->SetLeftMargin(0.15);
+  mg_ZX->GetXaxis()->SetLimits(-900, 350);
+  mg_ZX->GetXaxis()->SetLabelSize(0.05);
+  mg_ZX->GetYaxis()->SetLabelSize(0.05);
+  mg_ZX->GetXaxis()->SetTitleSize(0.05);
+  mg_ZX->GetYaxis()->SetTitleSize(0.05);
+  mg_ZX->GetXaxis()->SetTitleOffset(1.);
+  mg_ZX->GetYaxis()->SetTitleOffset(1.2);
   mg_ZX->GetXaxis()->SetLimits(-900, 350);
   mg_ZX->Draw("A");
   c->cd(2);
+  gPad->SetLeftMargin(0.15);
+  mg_ZY->GetXaxis()->SetLimits(-900, 350);
+  mg_ZY->GetXaxis()->SetLabelSize(0.05);
+  mg_ZY->GetYaxis()->SetLabelSize(0.05);
+  mg_ZY->GetXaxis()->SetTitleSize(0.05);
+  mg_ZY->GetYaxis()->SetTitleSize(0.05);
+  mg_ZY->GetXaxis()->SetTitleOffset(1.);
+  mg_ZY->GetYaxis()->SetTitleOffset(1.2);
   mg_ZY->GetXaxis()->SetLimits(-900, 350);
   mg_ZY->Draw("A");
 
