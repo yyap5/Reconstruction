@@ -40,7 +40,7 @@ int main(int argc, char* argv[]){
     //////////////////
     //Open ROOT File//
     //////////////////
-    TFile* _file0 = TFile::Open(Form("/home/daiki/yasushi/nd280/mc/Pgun/monoDir/e-pgun/gun_e-_100-1000MeV_%04d_tree.root", target_file));
+    TFile* _file0 = TFile::Open(Form("/home/daiki/yasushi/nd280/mc/Pgun/monoE/mu-500-pgun/gun_mu-_500MeV_%04d_tree.root", target_file));
     TTree* tree = (TTree*)_file0->Get("swdhits");
     int max_event_num = tree->GetMaximum("event");
 
@@ -66,7 +66,7 @@ int main(int argc, char* argv[]){
       //////////////////////
       HITSTreeReader SWDhits(tree, target_event);
 
-      four_momentum _primaryInitialMomentum = SWDhits.GetPrimaryInitialMomentum();
+      _primaryInitialMomentum = SWDhits.GetPrimaryInitialMomentum();
 
       std::unordered_map<int,std::vector<std::pair<Int_t,charge_two_vector>>> hits_by_module_ZY = SWDhits.GetAllHitsZY();
       std::unordered_map<int,std::vector<std::pair<Int_t,charge_two_vector>>> hits_by_module_ZX = SWDhits.GetAllHitsZX();

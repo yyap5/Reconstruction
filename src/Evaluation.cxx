@@ -33,6 +33,7 @@ std::pair<Float_t, Float_t> Evaluation::GetPrimaryEff_longest(
       MaxLengthTrackID = i;
     }
   }
+  if(MaxLengthTrackID == -1){return std::make_pair(0,0);}
   std::pair<std::vector<two_vector>, std::vector<two_vector>> LongestRecon = ReconTrack.at(MaxLengthTrackID);
 
 
